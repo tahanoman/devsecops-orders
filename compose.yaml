@@ -1,0 +1,61 @@
+name: devsecops-orders
+services:
+  web:
+    image: devsecops-orders:lab01
+    build: .
+    command: ["node", "src/web.js"]
+    environment:
+      ORDERS_API_URL: http://orders-api:3001
+      ORDERS_TOKEN_FILE: /run/secrets/orders_token
+    ports:
+      - "127.0.0.1:8080:3000"
+    secrets:
+      - orders_token
+    depends_on:
+      - orders-api
+
+  orders-api:
+    image: devsecops-orders:lab01
+    command: ["node", "src/api.js"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: orders
+      PGUSER: orders_app
+      PGPASSWORD_FILE: /run/secrets/orders_db_password
+      ORDERS_TOKEN_FILE: /run/secrets/orders_token
+    secrets:
+      - orders_token
+      - orders_db_password
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+    secrets:
+      - postgres_admin_password
+      - orders_db_password
+    volumes:
+      - orders-data:/var/lib/postgresql/data
+      - ./db/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./db/orders.sql:/opt/orders/orders.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+secrets:
+  orders_token:
+    file: ./.secrets/orders-token
+  orders_db_password:
+    file: ./.secrets/orders-db-password
+  postgres_admin_password:
+    file: ./.secrets/postgres-admin-password
+
+volumes:
+  orders-data:
