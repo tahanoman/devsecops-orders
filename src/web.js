@@ -37,7 +37,7 @@ export function createOrdersWeb({ apiUrl, tokenFile }) {
       ).join('\n');
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       response.end(`<!doctype html><html lang="en"><meta charset="utf-8">
-<title>Orders</title><h1>Orders</h1><table>
+<title>Orders</title><h1>Orderz</h1><table>
 <thead><tr><th>Order number</th><th>Item</th><th>Shipped</th></tr></thead>
 <tbody>${rows}</tbody></table></html>`);
     } catch {
