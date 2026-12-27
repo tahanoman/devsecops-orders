@@ -1,0 +1,10 @@
+rules:
+  - id: no-token-logging
+    languages: [javascript]
+    message: Log a request ID instead of a token.
+    severity: ERROR
+    pattern-either:
+      - pattern: console.log(..., token, ...)
+      - pattern: console.info(..., token, ...)
+      - pattern: console.warn(..., token, ...)
+      - pattern: console.error(..., token, ...)
