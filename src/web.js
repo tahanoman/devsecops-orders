@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -24,6 +25,10 @@ export function createOrdersWeb({ apiUrl, tokenFile }) {
     }
 
     try {
+      const requestId = randomUUID();
+      response.setHeader('x-request-id', requestId);
+      console.info('Orders request:', requestId);
+
       const token = readFileSync(tokenFile, 'utf8').trim();
       const result = await fetch(new URL('/api/orders', apiUrl), {
         headers: { authorization: `Bearer ${token}` },
