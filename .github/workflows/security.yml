@@ -1,0 +1,68 @@
+name: Security checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan Git history
+        run: |
+          docker run --rm --network none \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$PWD,target=/work,readonly" \
+            --workdir /work ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git --redact=100 --verbose .
+
+  semgrep:
+    name: Semgrep token logging check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Scan JavaScript with the Orders rule
+        run: |
+          docker run --rm --network none \
+            --mount "type=bind,source=$PWD/src,target=/work/src,readonly" \
+            --mount "type=bind,source=$PWD/semgrep,target=/work/semgrep,readonly" \
+            --workdir /work semgrep/semgrep:1.150.0 semgrep scan \
+            --config semgrep/no-token-logging.yml \
+            --disable-version-check --metrics=off --no-rewrite-rule-ids \
+            --no-git-ignore --strict --error src
+
+  dependency-audit:
+    name: pnpm dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install pnpm
+        run: npm install --global pnpm@11.25.0
+
+      - name: Audit locked dependencies
+        run: pnpm audit
