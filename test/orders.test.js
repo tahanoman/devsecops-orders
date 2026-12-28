@@ -48,6 +48,7 @@ test('the web health endpoint stays up while the API is offline', async (t) => {
 
   const firstOrders = await fetch(`${webUrl}/orders`);
   assert.equal(firstOrders.status, 200);
+  assert.equal(firstOrders.headers.get('x-content-type-options'), 'nosniff');
   const firstOrdersHtml = await firstOrders.text();
   assert.match(firstOrdersHtml, /<h1>Orders<\/h1>/);
   assert.match(firstOrdersHtml, /1001.*Reusable water bottle/);
