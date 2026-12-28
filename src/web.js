@@ -11,6 +11,7 @@ function escapeHtml(value) {
 
 export function createOrdersWeb({ apiUrl, tokenFile }) {
   return createServer(async (request, response) => {
+     response.setHeader('X-Content-Type-Options', 'nosniff');
     if (request.method !== 'GET') {
       response.writeHead(405, { allow: 'GET' }).end();
       return;
