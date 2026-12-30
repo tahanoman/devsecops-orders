@@ -15,8 +15,8 @@ for name in orders-token orders-db-password postgres-admin-password; do
         exit 1
     fi
 done
-# PostgreSQL reads this mount after dropping root privileges.
-# The host directory keeps the group and other users from reaching the file.
+# Keep the host directory private while allowing the container users to read
+# the individual files mounted by Compose.
 chmod 700 .secrets
-chmod 644 .secrets/orders-db-password
+chmod 644 .secrets/orders-token .secrets/orders-db-password
 printf 'Local secret files are ready.\n'
